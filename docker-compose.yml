@@ -1,0 +1,21 @@
+services:
+  reranker:
+    build: .
+    container_name: boa-reranker
+    env_file:
+      - ${RERANKER_ENV_FILE:-.env}
+    ports:
+      - "${RERANKER_BIND_ADDRESS:-127.0.0.1}:${RERANKER_PORT:-8001}:8001"
+    gpus:
+      - driver: nvidia
+        count: all
+        capabilities: [gpu]
+    shm_size: "2gb"
+    volumes:
+      - huggingface_cache:/models/huggingface
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  huggingface_cache:
